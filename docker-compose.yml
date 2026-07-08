@@ -1,0 +1,29 @@
+services:
+  backend:
+    build: ./backend
+    container_name: soccersolver-backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATASET_PATH: data/players.csv
+      LOG_LEVEL: INFO
+      DEFAULT_MIN_MINUTES: 450
+      CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000/api/v1
+    container_name: soccersolver-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_started
